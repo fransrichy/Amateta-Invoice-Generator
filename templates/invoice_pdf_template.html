@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice {{ invoice_no }}</title>
+    <!-- New, clean CSS for the PDF template -->
+    <style>
+        body {
+            font-family: 'Helvetica', sans-serif;
+            margin: 0;
+            padding: 0;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .invoice-container {
+            width: 100%;
+            padding: 2cm;
+            background-color: #fff;
+        }
+
+        .flex-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .invoice-pdf-header {
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .invoice-pdf-company-info {
+            text-align: right;
+            color: #555;
+            font-size: 11px;
+        }
+
+        .invoice-pdf-logo {
+            max-width: 200px;
+            height: auto;
+        }
+
+        .invoice-pdf-title {
+            color: #3498db;
+            font-size: 32px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .invoice-pdf-details {
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .invoice-pdf-details p {
+            margin: 0;
+        }
+        
+        .invoice-pdf-bill-to {
+            width: 50%;
+        }
+
+        .invoice-pdf-bill-from {
+            width: 40%;
+            text-align: right;
+        }
+
+        .invoice-pdf-table-container {
+            margin-bottom: 30px;
+        }
+
+        .invoice-pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .invoice-pdf-table th, .invoice-pdf-table td {
+            border: 1px solid #eee;
+            padding: 8px;
+            text-align: left;
+            font-size: 10px;
+        }
+
+        .invoice-pdf-table th {
+            background-color: #f0f8ff;
+            color: #2c3e50;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .invoice-pdf-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .invoice-pdf-total-section {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+
+        .invoice-pdf-total-table {
+            width: 40%;
+            border-collapse: collapse;
+        }
+
+        .invoice-pdf-total-table td {
+            padding: 6px;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+
+        .invoice-pdf-total-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .invoice-pdf-total {
+            background-color: #ecf0f1;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .invoice-pdf-footer-section {
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+            line-height: 1.5;
+        }
+
+        .invoice-pdf-terms, .invoice-pdf-banking {
+            width: 48%;
+        }
+        
+        .invoice-pdf-signature {
+            margin-top: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <!-- Header with logo and company info -->
+        <div class="invoice-pdf-header flex-container">
+            <div>
+                <h1 class="invoice-pdf-title">Invoice</h1>
+                <p><strong>Invoice No:</strong> {{ invoice_no or '' }}</p>
+                <p><strong>Date:</strong> {{ invoice_date or '' }}</p>
+            </div>
+            <div class="invoice-pdf-company-info">
+                {% if company_logo %}
+                    <img src="{{ company_logo }}" alt="Company Logo" class="invoice-pdf-logo" />
+                {% endif %}
+                <h3>{{ company_name or 'Your Company Name' }}</h3>
+                <p>{{ company_address or 'Your Company Address' }}</p>
+                <p>Cell: {{ company_cell or 'Your Cell Number' }}</p>
+                <p>Email: {{ company_email or 'Your Email' }}</p>
+            </div>
+        </div>
+
+        <!-- Client Details -->
+        <div class="invoice-pdf-details flex-container">
+            <div class="invoice-pdf-bill-to">
+                <h3>Bill To</h3>
+                <p><strong>Name:</strong> {{ client_name or '' }}</p>
+                <p><strong>Contact:</strong> {{ client_contact or '' }}</p>
+                <p><strong>Email:</strong> {{ client_email or '' }}</p>
+            </div>
+        </div>
+
+        <!-- Invoice Items Table -->
+        <div class="invoice-pdf-table-container">
+            <table class="invoice-pdf-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.description }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ "%.2f"|format(item.unit_price) }}</td>
+                            <td>{{ "%.2f"|format(item.total_price) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals Section -->
+        <div class="invoice-pdf-total-section">
+            <table class="invoice-pdf-total-table">
+                <tr>
+                    <td>Subtotal:</td>
+                    <td>{{ "%.2f"|format(subtotal) }}</td>
+                </tr>
+                <tr>
+                    <td>Tax (15%):</td>
+                    <td>{{ "%.2f"|format(tax_amount) }}</td>
+                </tr>
+                <tr>
+                    <td>Deposit:</td>
+                    <td>{{ "%.2f"|format(deposit) }}</td>
+                </tr>
+                <tr class="invoice-pdf-total">
+                    <td>Total Due:</td>
+                    <td>{{ "%.2f"|format(total_due) }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Footer with terms and banking details -->
+        <div class="invoice-pdf-footer-section flex-container">
+            <div class="invoice-pdf-terms">
+                <h3>Terms & Conditions</h3>
+                <p>All goods remain the property of the company until full payment is received. Payments are due within 7 days from the invoice date. A 50% deposit is required for equipment purchases, with the balance payable upon delivery or collection. We offer a 6-month warranty on new items, covering manufacturing defects only. Returns are accepted within 7 days for unused items in original packaging, subject to a 15% restocking fee. Diagnostic fees for repairs are non-refundable but deducted from the final cost if you proceed. Repaired items must be collected within 14 days. We are not liable for damages due to misuse, power surges, or unauthorized repairs. Delivery and installation are available at an extra cost. All transactions are subject to Namibian law.</p>
+            </div>
+            <div class="invoice-pdf-banking">
+                <h3>Banking Details</h3>
+                <p><strong>Bank Name:</strong> {{ bank_name or '' }}</p>
+                <p><strong>Account Name:</strong> {{ account_name or '' }}</p>
+                <p><strong>Account No:</strong> {{ account_no or '' }}</p>
+                <p><strong>Pay to Cell:</strong> {{ pay_to_cell or '' }}</p>
+                <p class="invoice-pdf-signature">Signature: ____________________</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

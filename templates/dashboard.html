@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header Section with Welcome Message and Logout -->
+        <div class="flex flex-col md:flex-row items-center justify-between bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                <svg class="w-10 h-10 text-indigo-500" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 13.5v-3.5h-2v-2h2V8.5h2v2h2v2h-2v3.5h-2.5z"/>
+                </svg>
+                <h1 class="text-2xl font-bold text-gray-800">Welcome, {{ current_user.username }}!</h1>
+            </div>
+            <a href="{{ url_for('logout') }}" class="px-6 py-2 bg-red-500 text-white font-semibold rounded-lg shadow hover:bg-red-600 transition-colors">Logout</a>
+        </div>
+
+        <!-- Flashed Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for message in messages %}
+                        <p class="bg-green-100 text-green-700 p-3 rounded-lg text-sm text-center">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Main Content Area -->
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-6">Company Details</h2>
+            <form action="{{ url_for('dashboard') }}" method="post" enctype="multipart/form-data" class="space-y-6">
+                <!-- Company Info Fields -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <label for="company-name" class="block text-sm font-medium text-gray-700">Company Name:</label>
+                        <input type="text" id="company-name" name="company-name" value="{{ current_user.company_name or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="company-address" class="block text-sm font-medium text-gray-700">Company Address:</label>
+                        <input type="text" id="company-address" name="company-address" value="{{ current_user.company_address or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="company-cell" class="block text-sm font-medium text-gray-700">Company Cell:</label>
+                        <input type="tel" id="company-cell" name="company-cell" value="{{ current_user.company_cell or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="company-email" class="block text-sm font-medium text-gray-700">Company Email:</label>
+                        <input type="email" id="company-email" name="company-email" value="{{ current_user.company_email or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="company-logo" class="block text-sm font-medium text-gray-700">Company Logo:</label>
+                        <input type="file" id="company-logo" name="company-logo" accept="image/*"
+                               class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    </div>
+                </div>
+
+                <!-- Banking Details Fields -->
+                <h3 class="text-xl font-semibold text-gray-900 mt-8 mb-4">Banking Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="bank-name" class="block text-sm font-medium text-gray-700">Bank Name:</label>
+                        <input type="text" id="bank-name" name="bank-name" value="{{ current_user.bank_name or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="account-name" class="block text-sm font-medium text-gray-700">Account Name:</label>
+                        <input type="text" id="account-name" name="account-name" value="{{ current_user.account_name or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="account-no" class="block text-sm font-medium text-gray-700">Account No:</label>
+                        <input type="text" id="account-no" name="account-no" value="{{ current_user.account_no or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="pay-to-cell" class="block text-sm font-medium text-gray-700">Pay to Cell:</label>
+                        <input type="tel" id="pay-to-cell" name="pay-to-cell" value="{{ current_user.pay_to_cell or '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="mt-8 text-center">
+                    <button type="submit" 
+                            class="px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-lg hover:bg-indigo-700 transition-colors transform duration-300 hover:scale-105">
+                        Save Details
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Invoice Generation Form -->
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-6">Create New Invoice</h2>
+            <form action="{{ url_for('generate_invoice') }}" method="post" class="space-y-6">
+                <!-- Client Info Fields -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="client-name" class="block text-sm font-medium text-gray-700">Client Name:</label>
+                        <input type="text" id="client-name" name="client-name" required
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="client-contact" class="block text-sm font-medium text-gray-700">Client Contact:</label>
+                        <input type="tel" id="client-contact" name="client-contact" required
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="client-email" class="block text-sm font-medium text-gray-700">Client Email:</label>
+                        <input type="email" id="client-email" name="client-email" required
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="invoice-no" class="block text-sm font-medium text-gray-700">Invoice No:</label>
+                        <input type="text" id="invoice-no" name="invoice-no" value="{{ today_date }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="invoice-date" class="block text-sm font-medium text-gray-700">Invoice Date:</label>
+                        <input type="date" id="invoice-date" name="invoice-date" value="{{ today_date }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Invoice Items Table -->
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200" id="invoice-items">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                <th scope="col" class="relative px-6 py-3">
+                                    <span class="sr-only">Remove</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap"><input type="text" name="item_description[]" class="block w-full border-0 focus:ring-0"></td>
+                                <td class="px-6 py-4 whitespace-nowrap"><input type="number" name="item_quantity[]" class="item-quantity block w-full border-0 focus:ring-0" min="1" value="1" required></td>
+                                <td class="px-6 py-4 whitespace-nowrap"><input type="number" name="item_unit_price[]" class="item-unit-price block w-full border-0 focus:ring-0" min="0" step="0.01" value="0.00" required></td>
+                                <td class="px-6 py-4 whitespace-nowrap"><input type="text" class="item-total block w-full border-0 focus:ring-0 bg-gray-50 text-right font-medium" readonly></td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <button type="button" class="remove-item-btn text-red-600 hover:text-red-900">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 112 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd"></path></svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Add Item Button -->
+                <div class="mt-4 text-center">
+                    <button type="button" id="add-item-btn" class="px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-lg hover:bg-gray-300 transition-colors">
+                        Add New Item
+                    </button>
+                </div>
+
+                <!-- Totals Section -->
+                <div class="mt-6 flex flex-col items-end space-y-4">
+                    <div class="flex justify-between w-full md:w-1/2">
+                        <span class="font-medium text-gray-700">Subtotal:</span>
+                        <span id="subtotal" class="font-bold text-gray-900">0.00</span>
+                    </div>
+                    <div class="flex justify-between w-full md:w-1/2">
+                        <label for="deposit" class="font-medium text-gray-700">Deposit:</label>
+                        <input type="number" id="deposit" name="deposit" value="0" min="0" step="0.01"
+                               class="w-1/2 rounded-md border-gray-300 shadow-sm text-right focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div class="flex justify-between w-full md:w-1/2">
+                        <span class="font-medium text-gray-700">Total Due:</span>
+                        <span id="grand-total" class="font-bold text-lg text-indigo-600">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Hidden inputs for form submission -->
+                <input type="hidden" name="subtotal_value" id="subtotal_value">
+                <input type="hidden" name="grand_total_value" id="grand_total_value">
+
+                <!-- Submit Button -->
+                <div class="mt-8 text-center">
+                    <button type="submit" 
+                            class="px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-lg hover:bg-indigo-700 transition-colors transform duration-300 hover:scale-105">
+                        Generate Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- JavaScript for dynamic calculations and event listeners -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Note: The logic in this script depends on the updated main.js
+        // I've ensured the class names match the new HTML structure.
+        document.getElementById('add-item-btn').addEventListener('click', function() {
+            const tableBody = document.querySelector('#invoice-items tbody');
+            const newRow = tableBody.querySelector('tr').cloneNode(true);
+            newRow.querySelectorAll('input').forEach(input => input.value = '');
+            newRow.querySelector('.item-quantity').value = '1';
+            newRow.querySelector('.item-unit-price').value = '0.00';
+            tableBody.appendChild(newRow);
+            
+            // Re-attach event listeners to the new inputs
+            const newQuantityInput = newRow.querySelector('.item-quantity');
+            const newPriceInput = newRow.querySelector('.item-unit-price');
+            const newTotalInput = newRow.querySelector('.item-total');
+
+            newQuantityInput.addEventListener('input', updateItemTotal);
+            newPriceInput.addEventListener('input', updateItemTotal);
+        });
+
+        document.getElementById('invoice-items').addEventListener('click', function(e) {
+            if (e.target.closest('.remove-item-btn')) {
+                if (document.querySelectorAll('#invoice-items tbody tr').length > 1) {
+                    e.target.closest('tr').remove();
+                    updateTotals(); // Call a function to recalculate after removal
+                } else {
+                    // Use a custom modal or message instead of alert
+                    console.log('You must have at least one item.');
+                }
+            }
+        });
+        
+        function updateItemTotal(event) {
+            const row = event.target.closest('tr');
+            const quantity = parseFloat(row.querySelector('.item-quantity').value) || 0;
+            const unitPrice = parseFloat(row.querySelector('.item-unit-price').value) || 0;
+            const total = row.querySelector('.item-total');
+            total.value = (quantity * unitPrice).toFixed(2);
+            updateTotals();
+        }
+
+        function updateTotals() {
+            let subtotal = 0;
+            document.querySelectorAll('.item-total').forEach(input => {
+                subtotal += parseFloat(input.value) || 0;
+            });
+            document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+            document.getElementById('subtotal_value').value = subtotal.toFixed(2);
+            
+            const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+            const totalDue = subtotal - deposit;
+            document.getElementById('grand-total').textContent = totalDue.toFixed(2);
+            document.getElementById('grand_total_value').value = totalDue.toFixed(2);
+        }
+
+        document.getElementById('invoice-items').addEventListener('input', updateItemTotal);
+        document.getElementById('deposit').addEventListener('input', updateTotals);
+        updateTotals(); // Initial calculation
+    </script>
+</body>
+</html>

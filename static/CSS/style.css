@@ -1,0 +1,9 @@
+/* This file is now largely empty as most styling is handled by Tailwind CSS.
+    You can use this file for any custom global styles not covered by Tailwind.
+*/
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Add any custom CSS here */
